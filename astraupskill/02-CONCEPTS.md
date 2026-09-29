@@ -1,0 +1,9 @@
+# CRUD concepts in this route
+
+The route treats a workflow and its steps as one aggregate. The parent row owns the child-list replacement, so the parent update and child writes need one unit of work. A transaction gives the database a commit boundary: either the callback completes and commits, or an exception rejects the callback. The runtime test models this with `active = true` only inside `db.transaction` and records `reject` when a delete or insert throws.
+
+Tenant isolation appears in the parent predicate, not in a comment or a caller convention. The route requires `workflows.id = params.id` and `workflows.tenantId = tenantId`. If a different tenant owns the id, `returning()` yields no row. The route returns `ok(null)` and never calls child delete or insert. The test named “tenant-scoped missing parent” proves this ordering using its `missing` option.
+
+Child semantics depend on property presence. `if (payload.steps)` distinguishes an omitted property from an array. Omitted steps skip both delete and insert, preserving children during a metadata-only edit. `[]` is truthy, so it deletes children and then stops at `length > 0`. A populated array deletes first and inserts mapped records. This is replacement semantics, not append semantics; a reviewer should ask whether that destructive behavior is intended by the API contract.
+
+Validation and failure conversion have separate boundaries. `workflowUpdateSchema.parse` runs before `db.transaction`, so malformed input cannot open a transaction. A database failure inside the callback escapes to the outer `catch`, where `fromError` creates the response. The fixture stubs parsing and the NextResponse adapter, while executing the real ok/fromError helpers. It demonstrates control flow, response conversion and call order. It cannot prove Zod's real field rules, PostgreSQL rollback, isolation, or generated SQL. Those limits belong in a review record rather than hidden behind a passing test count.
