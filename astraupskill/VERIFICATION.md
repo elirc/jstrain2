@@ -16,4 +16,6 @@ The verification checklist for a reviewer is: inspect the source predicate, comp
 
 ## Astra execution evidence
 
-The captured focused production-source suite executed 7 tests: all passed, zero failed and zero skipped. Read the [captured output](evidence/crud-b03-astra-runtime.log) and [exact command and limits](evidence/results.json). Earlier check records remain preserved in the workspace.
+The captured focused production-source suite executed 7 tests: all passed, zero failed and zero skipped. The [exact command and limits](evidence/results.json) are recorded, dated 2026-09-22. That JSON names a log file, `crud-b03-astra-runtime.log`, but the log was not committed to this repository, so `results.json` is the only stored evidence.
+
+*Re-run, 2026-10-06 (fresh clone, Node 22.16, no `npm install`):* 7 of 7 passed. The same run showed one gap the seven tests do not cover. Test 7 throws a plain `Error` from the parser and expects a 500. A real `ZodError` takes the same path through `fromError` (`src/lib/utils/api.ts:25-33`), so an invalid request body also returns `500 INTERNAL_ERROR` instead of a 400. [05-PRACTICE](05-PRACTICE.md) exercise 8 turns that gap into a red-then-green test.

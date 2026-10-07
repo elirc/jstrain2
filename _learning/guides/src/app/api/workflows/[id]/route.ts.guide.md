@@ -1,3 +1,5 @@
+> **Stale for PUT (checked 2026-10-06).** The PUT walkthrough below describes the version before the transaction fix, preserved as `astraupskill/snapshots/workflow-route.ts.original.txt`. In the current route (lines 32-84), the parent update, child delete and child insert all run on `tx` inside `db.transaction` (line 37), and a missing parent returns `null` from the callback rather than `ok(null)` directly. For the current behaviour and its tests, read `astraupskill/README.md`. The GET notes still match line for line. The DELETE notes describe unchanged code, but their line numbers are 4 lower than the current file (DELETE now starts at line 86, not 82).
+
 # Guide: src/app/api/workflows/[id]/route.ts
 
 ## Purpose
